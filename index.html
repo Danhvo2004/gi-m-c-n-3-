@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#2563eb">
+    <title>Hành trình 90 Ngày - Giảm 5kg | AI Powered</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #f1f5f9; 
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.3); }
+        .tab-active { border-bottom: 3px solid #2563eb; color: #2563eb; font-weight: 600; }
+        .ai-pulse { animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); } 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); } }
+        
+        /* Chống cuộn ngang trên di động */
+        html, body { overflow-x: hidden; width: 100%; }
+        
+        /* Hiệu ứng mượt cho các tab */
+        .tab-content { transition: all 0.3s ease; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="pb-24">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-6 rounded-b-[2.5rem] shadow-xl mb-6 pt-10">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold">Chào bạn! 👋</h1>
+                <p id="ai-greeting" class="text-blue-100 text-sm opacity-90 italic">Đang tải lời chào từ AI...</p>
+            </div>
+            <div class="text-right">
+                <div class="text-3xl font-bold">72 <span class="text-sm font-normal">kg</span></div>
+                <div class="text-[10px] uppercase tracking-widest opacity-75">Cân nặng gốc</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 space-y-6">
+
+        <!-- AI Motivation Section -->
+        <div class="glass-card p-4 rounded-2xl border-l-4 border-indigo-50 shadow-sm relative overflow-hidden ai-pulse">
+            <div class="flex items-center space-x-3 mb-2">
+                <span class="flex h-3 w-3 relative">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-indigo-500"></span>
+                </span>
+                <h3 class="text-sm font-bold text-indigo-700 uppercase tracking-tight">✨ Động lực hôm nay</h3>
+            </div>
+            <p id="motivation-text" class="text-gray-700 text-sm italic leading-relaxed">"Sức mạnh không đến từ những gì bạn có thể làm. Nó đến từ việc vượt qua những điều bạn từng nghĩ mình không thể."</p>
+            <div class="flex justify-between items-center mt-3">
+                <button onclick="getAiMotivation()" class="text-xs text-indigo-500 hover:text-indigo-700 font-medium">Làm mới ✨</button>
+                <button onclick="resetDaily()" class="text-[10px] text-gray-400 font-medium uppercase">Làm mới ngày mới</button>
+            </div>
+        </div>
+
+        <!-- Dashboard Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div class="glass-card p-4 rounded-2xl shadow-sm text-center">
+                <p class="text-gray-400 text-[10px] font-bold uppercase tracking-wider">Mục tiêu</p>
+                <p class="text-2xl font-bold text-blue-600">1,555</p>
+                <p class="text-[10px] text-gray-400">kcal / ngày</p>
+            </div>
+            <div class="glass-card p-4 rounded-2xl shadow-sm text-center">
+                <p class="text-gray-400 text-[10px] font-bold uppercase tracking-wider">Đã nạp</p>
+                <p id="calories-consumed" class="text-2xl font-bold text-emerald-600">0</p>
+                <p class="text-[10px] text-gray-400">kcal</p>
+            </div>
+            <div class="glass-card p-4 rounded-2xl shadow-sm text-center col-span-2 md:col-span-1">
+                <p class="text-gray-400 text-[10px] font-bold uppercase tracking-wider">Còn lại</p>
+                <p id="calories-remaining" class="text-2xl font-bold text-orange-500">1,555</p>
+                <p class="text-[10px] text-gray-400">kcal</p>
+            </div>
+        </div>
+
+        <!-- AI Food Analyzer -->
+        <section class="glass-card p-6 rounded-2xl shadow-md border-t-4 border-emerald-500">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="font-bold text-gray-800 flex items-center">
+                    <i class="fas fa-magic text-emerald-500 mr-2"></i> ✨ Phân tích bữa ăn AI
+                </h2>
+            </div>
+            <div class="space-y-4">
+                <textarea id="food-input" placeholder="Ví dụ: Sáng nay tôi ăn 1 bát phở bò nhiều hành và uống 1 ly cafe sữa đá..." class="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-emerald-400 transition-all" rows="3"></textarea>
+                <button id="analyze-btn" onclick="analyzeMeal()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-xl shadow-lg flex justify-center items-center space-x-2 active:scale-95 transition-all">
+                    <span>Phân tích ngay ✨</span>
+                </button>
+                <div id="ai-analysis-result" class="hidden p-4 bg-emerald-50 rounded-xl border border-emerald-100 text-sm text-emerald-800"></div>
+            </div>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <div class="flex border-b border-gray-200 overflow-x-auto space-x-6 no-scrollbar">
+            <button onclick="switchTab('overview')" id="btn-overview" class="tab-active py-2 px-1 whitespace-nowrap">Tổng quan</button>
+            <button onclick="switchTab('diet')" id="btn-diet" class="py-2 px-1 whitespace-nowrap">Thực đơn</button>
+            <button onclick="switchTab('workout')" id="btn-workout" class="py-2 px-1 whitespace-nowrap">Bài tập</button>
+            <button onclick="switchTab('tracking')" id="btn-tracking" class="py-2 px-1 whitespace-nowrap">Tiến độ</button>
+        </div>
+
+        <!-- Tab Sections -->
+        <section id="sec-overview" class="tab-content space-y-4">
+            <h2 class="font-bold text-lg text-gray-800">Lộ trình của bạn</h2>
+            <div class="grid gap-4">
+                <div class="flex items-start bg-white p-4 rounded-2xl shadow-sm border-l-4 border-blue-500">
+                    <span class="bg-blue-100 text-blue-600 w-8 h-8 rounded-full flex items-center justify-center font-bold mr-4 shrink-0 text-xs">01</span>
+                    <div>
+                        <h3 class="font-bold text-sm">Tháng 1: Thích nghi</h3>
+                        <p class="text-xs text-gray-500">Xây dựng thói quen nền tảng: Ghi chép bữa ăn mỗi ngày.</p>
+                    </div>
+                </div>
+                <div class="flex items-start bg-white p-4 rounded-2xl shadow-sm border-l-4 border-gray-300 opacity-60">
+                    <span class="bg-gray-100 text-gray-500 w-8 h-8 rounded-full flex items-center justify-center font-bold mr-4 shrink-0 text-xs">02</span>
+                    <div>
+                        <h3 class="font-bold text-sm">Tháng 2: Tăng tốc</h3>
+                        <p class="text-xs text-gray-500">Tăng cường cardio và thắt chặt dinh dưỡng.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-diet" class="tab-content hidden space-y-4">
+            <div id="diet-container" class="grid gap-4"></div>
+        </section>
+
+        <section id="sec-workout" class="tab-content hidden space-y-4">
+            <div id="workout-container" class="space-y-4"></div>
+            <div class="p-4 bg-blue-50 rounded-xl border border-blue-100">
+                <h3 class="text-sm font-bold text-blue-800 mb-2">✨ Cần bài tập thay thế?</h3>
+                <p class="text-xs text-blue-600 mb-3">Nếu bạn bị đau khớp hoặc không có không gian rộng, hãy hỏi AI.</p>
+                <button onclick="getAiWorkoutAlt()" class="text-xs font-bold bg-blue-600 text-white px-4 py-2 rounded-lg shadow-sm active:scale-95">Gợi ý bài tập khác ✨</button>
+                <div id="ai-workout-suggestion" class="hidden mt-3 text-xs text-gray-700 bg-white p-3 rounded-lg border border-blue-200 leading-relaxed"></div>
+            </div>
+        </section>
+
+        <section id="sec-tracking" class="tab-content hidden space-y-6">
+            <div class="bg-white p-4 rounded-2xl shadow-sm">
+                <canvas id="weightChart" height="200"></canvas>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Nav -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-gray-100 px-6 py-4 flex justify-between items-center z-50 rounded-t-3xl shadow-[0_-5px_20px_rgba(0,0,0,0.05)]">
+        <button onclick="switchTab('overview')" class="flex flex-col items-center text-blue-600 touch-target"><i class="fas fa-home"></i><span class="text-[9px] mt-1 font-bold">Trang chủ</span></button>
+        <button onclick="switchTab('diet')" class="flex flex-col items-center text-gray-400 touch-target"><i class="fas fa-utensils"></i><span class="text-[9px] mt-1 font-bold">Ăn uống</span></button>
+        <button onclick="switchTab('workout')" class="flex flex-col items-center text-gray-400 touch-target"><i class="fas fa-dumbbell"></i><span class="text-[9px] mt-1 font-bold">Luyện tập</span></button>
+        <button onclick="switchTab('tracking')" class="flex flex-col items-center text-gray-400 touch-target"><i class="fas fa-chart-line"></i><span class="text-[9px] mt-1 font-bold">Tiến độ</span></button>
+    </nav>
+
+    <script>
+        const apiKey = ""; 
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'weight-loss-webapp-v1';
+
+        // --- Lưu trữ dữ liệu cục bộ ---
+        const storage = {
+            save(data) { localStorage.setItem(appId + '_data', JSON.stringify(data)); },
+            load() { 
+                const data = localStorage.getItem(appId + '_data');
+                return data ? JSON.parse(data) : { consumed: 0, date: new Date().toDateString() };
+            }
+        };
+
+        let currentData = storage.load();
+
+        // Kiểm tra reset ngày mới
+        if (currentData.date !== new Date().toDateString()) {
+            currentData = { consumed: 0, date: new Date().toDateString() };
+            storage.save(currentData);
+        }
+
+        // --- Gemini API Logic ---
+        async function callGemini(prompt, systemInstruction = "") {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: systemInstruction ? { parts: [{ text: systemInstruction }] } : undefined
+            };
+
+            let delay = 1000;
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text;
+                } catch (error) {
+                    if (i === 4) throw error;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function getAiGreeting() {
+            try {
+                const greeting = await callGemini("Viết một lời chào ngắn dưới 15 từ cho nam 22 tuổi muốn giảm 5kg. Dùng 'tôi' và 'bạn'.");
+                if (greeting) document.getElementById('ai-greeting').innerText = greeting;
+            } catch(e) {}
+        }
+
+        async function getAiMotivation() {
+            const textEl = document.getElementById('motivation-text');
+            textEl.classList.add('opacity-50');
+            try {
+                const motivation = await callGemini("Tạo một câu châm ngôn sức khỏe cực ngắn, mạnh mẽ.");
+                if (motivation) textEl.innerText = motivation.replace(/"/g, "");
+            } catch(e) {}
+            textEl.classList.remove('opacity-50');
+        }
+
+        async function analyzeMeal() {
+            const input = document.getElementById('food-input').value;
+            const btn = document.getElementById('analyze-btn');
+            const resultDiv = document.getElementById('ai-analysis-result');
+            if (!input.trim()) return;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-circle-notch animate-spin mr-2"></i><span>Đang phân tích...</span>';
+            
+            try {
+                const analysis = await callGemini(input, "Bạn là chuyên gia dinh dưỡng. Phân tích bữa ăn. Trả về đúng định dạng: 'Kcal: X. Nhận xét: Y. Lời khuyên: Z'. Thay X bằng số calo ước tính.");
+                resultDiv.innerText = analysis;
+                resultDiv.classList.remove('hidden');
+                
+                const calMatch = analysis.match(/Kcal:\s*(\d+)/i);
+                if (calMatch) updateCalories(parseInt(calMatch[1]));
+                document.getElementById('food-input').value = "";
+            } catch (e) {
+                resultDiv.innerText = "Lỗi kết nối. Thử lại sau.";
+                resultDiv.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Phân tích ngay ✨';
+            }
+        }
+
+        function updateCalories(val) {
+            currentData.consumed += val;
+            storage.save(currentData);
+            renderStats();
+        }
+
+        function renderStats() {
+            document.getElementById('calories-consumed').innerText = currentData.consumed;
+            document.getElementById('calories-remaining').innerText = Math.max(0, 1555 - currentData.consumed);
+        }
+
+        function resetDaily() {
+            if(confirm("Bạn muốn reset dữ liệu calo hôm nay?")) {
+                currentData.consumed = 0;
+                storage.save(currentData);
+                renderStats();
+            }
+        }
+
+        async function getAiWorkoutAlt() {
+            const div = document.getElementById('ai-workout-suggestion');
+            div.innerText = "Đang tìm bài tập...";
+            div.classList.remove('hidden');
+            const suggestion = await callGemini("Gợi ý 3 bài tập đốt calo tại nhà không hại khớp gối. Cực ngắn.");
+            div.innerText = suggestion;
+        }
+
+        // --- UI Logic ---
+        const dietData = [
+            { day: "Thứ 2", morning: "Phở gà ít bánh", lunch: "Cơm lứt, ức gà luộc", dinner: "Salad ức gà" },
+            { day: "Thứ 3", morning: "2 trứng luộc", lunch: "Cá rô phi áp chảo", dinner: "Canh bí thịt băm" },
+            { day: "Thứ 4", morning: "Yến mạch", lunch: "Cơm lứt, đậu phụ", dinner: "Đậu luộc" },
+            { day: "Thứ 5", morning: "Bún riêu ít bún", lunch: "Thịt lợn nạc luộc", dinner: "2 trứng, salad" },
+            { day: "Thứ 6", morning: "Bánh mì đen", lunch: "Ức gà xào nấm", dinner: "Canh chua cá" },
+            { day: "Thứ 7", morning: "Bún chả ít bún", lunch: "Cá diêu hồng hấp", dinner: "Ức gà nướng" },
+            { day: "Chủ Nhật", morning: "Trứng ốp, salad", lunch: "Bò xào rau củ", dinner: "Salad cá ngừ" }
+        ];
+
+        const workoutData = [
+            { day: "Thứ 2", title: "Full Body", exercises: ["Squat (3x15)", "Push-up (3x10)"], color: "blue" },
+            { day: "Thứ 4", title: "Cardio", exercises: ["Lunge (3x12)", "Jumping Jacks"], color: "orange" },
+            { day: "Thứ 6", title: "Core", exercises: ["Burpees (3x10)", "Plank (45s)"], color: "red" },
+            { day: "T3,5,7,CN", title: "Phục hồi", exercises: ["Đi bộ 30p", "Uống 2.5L nước"], color: "emerald" }
+        ];
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(s => s.classList.add('hidden'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.replace('text-blue-600', 'text-gray-400'));
+            
+            document.getElementById(`sec-${tab}`).classList.remove('hidden');
+            // Cập nhật màu nút nav
+            const navBtn = Array.from(document.querySelectorAll('nav button')).find(b => b.onclick.toString().includes(tab));
+            if(navBtn) navBtn.classList.replace('text-gray-400', 'text-blue-600');
+            
+            if (tab === 'tracking') renderChart();
+        }
+
+        function initApp() {
+            document.getElementById('diet-container').innerHTML = dietData.map(d => `
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <div class="font-bold text-blue-600 mb-1 text-sm">${d.day}</div>
+                    <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
+                        <span class="text-gray-400">S: ${d.morning}</span>
+                        <span class="text-gray-400">T: ${d.lunch}</span>
+                        <span class="text-gray-400">C: ${d.dinner}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('workout-container').innerHTML = workoutData.map(w => `
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-${w.color}-500">
+                    <h3 class="font-bold text-sm mb-1">${w.day}: ${w.title}</h3>
+                    <div class="text-[11px] text-gray-600">${w.exercises.join(' • ')}</div>
+                </div>
+            `).join('');
+
+            renderStats();
+            getAiGreeting();
+        }
+
+        let chart;
+        function renderChart() {
+            const ctx = document.getElementById('weightChart').getContext('2d');
+            if (chart) chart.destroy();
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['T1', 'T2', 'T3', 'T4'],
+                    datasets: [{
+                        label: 'kg',
+                        data: [72, 71.5, 71.2, 70.8],
+                        borderColor: '#2563eb',
+                        tension: 0.4,
+                        fill: false
+                    }]
+                },
+                options: { plugins: { legend: { display: false } } }
+            });
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
